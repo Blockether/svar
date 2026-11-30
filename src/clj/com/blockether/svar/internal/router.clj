@@ -3452,6 +3452,52 @@
       (fn [[p m]]
         [(model-score m) (:priority p 0)]))))
 
+(defn- resolved-candidates
+  [providers prefs]
+  (let [excluded (or (:exclude-providers prefs) #{})]
+    (->> (force-provider-filter prefs providers)
+         (remove #(contains? excluded (:id %)))
+         (keep (fn [p]
+                 (when-let [m (resolve-model p prefs)]
+                   [p m]))))))
+
+(defn- nan-score?
+  [scores]
+  (reduce (fn [_ score]
+            (if (and (double? score) (Double/isNaN (double score))) (reduced true) false))
+          false
+          scores))
+
+(defn- best-available-candidate
+  [router current prefs sort-key resolved]
+  (let [candidates
+        (filter (fn [[p _]]
+                  (provider-available? router p (get current (:id p) {})))
+                resolved)
+
+        score-index
+        (if (seq (:provider-order prefs)) 1 0)]
+
+    (when-let [s (seq candidates)]
+      (if-let [more (next s)]
+        (let [k (sort-key (first s))]
+          (loop [best (first s)
+                 best-key k
+                 remaining more]
+
+            (if-let [candidate (first remaining)]
+              (let [candidate-key (sort-key candidate)]
+                ;; NaN does not have a total order under `compare`. Preserve
+                ;; stable sort behavior for configured prices that contain it.
+                (cond (or (nan-score? (nth best-key score-index))
+                          (nan-score? (nth candidate-key score-index)))
+                      (first (sort-by sort-key candidates))
+                      (neg? (compare candidate-key best-key))
+                      (recur candidate candidate-key (next remaining))
+                      :else (recur best best-key (next remaining))))
+              best)))
+        (first s)))))
+
 (defn select-provider
   "Returns [provider model-map] or nil. Read-only.
 
@@ -3467,26 +3513,18 @@
   (let [{:keys [providers state]}
         router
 
-        current-state
-        @state
+        current
+        @state]
 
-        excluded
-        (or (:exclude-providers prefs) #{})
-
-        candidates
-        (->> (force-provider-filter prefs providers)
-             (remove #(contains? excluded (:id %)))
-             (keep (fn [p]
-                     (when-let [m (resolve-model p prefs)]
-                       [p m])))
-             (filter (fn [[p _]]
-                       (provider-available? router p (get current-state (:id p) {})))))]
-
-    (when (seq candidates) (first (sort-by (candidate-sort-key prefs) candidates)))))
+    (best-available-candidate router
+                              current
+                              prefs
+                              (candidate-sort-key prefs)
+                              (resolved-candidates providers prefs))))
 
 (defn- select-and-claim!
   "Atomically selects best provider and records a request for observability.
-   Uses the same cross-provider composite sort as `select-provider`.
+   Uses the same ranking as `select-provider`.
 
    Honors `:exclude-providers` (a set of provider IDs) in `prefs`. Used by
    `with-provider-fallback` to route around providers that have already
@@ -3500,8 +3538,9 @@
         sort-key
         (candidate-sort-key prefs)
 
-        excluded
-        (or (:exclude-providers prefs) #{})]
+        ;; Model resolution uses the provider and prefs, not the state snapshot.
+        resolved
+        (resolved-candidates providers prefs)]
 
     (loop []
 
@@ -3509,31 +3548,15 @@
             @state
 
             ts
-            (router-now-ms router)
+            (router-now-ms router)]
 
-            candidates
-            (->> (force-provider-filter prefs providers)
-                 (remove #(contains? excluded (:id %)))
-                 (keep (fn [p]
-                         (when-let [m (resolve-model p prefs)]
-                           [p m])))
-                 (filter (fn [[p _]]
-                           (provider-available? router p (get current (:id p) {})))))]
-
-        (when (seq candidates)
-          (let [[provider model-map]
-                (first (sort-by sort-key candidates))
-
-                pid
-                (:id provider)
-
-                new-state
-                (update-in current
-                           [pid :requests]
-                           (fn [r]
-                             (conj (router-prune-window router (or r [])) ts)))]
-
-            (if (compare-and-set! state current new-state) [provider model-map] (recur))))))))
+        (when-let [[provider :as winner]
+                   (best-available-candidate router current prefs sort-key resolved)]
+          (let [new-state (update-in current
+                                     [(:id provider) :requests]
+                                     (fn [r]
+                                       (conj (router-prune-window router (or r [])) ts)))]
+            (if (compare-and-set! state current new-state) winner (recur))))))))
 
 (defn- earliest-available
   [router prefs]

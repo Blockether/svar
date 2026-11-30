@@ -1650,6 +1650,150 @@
         (let [[provider _] (router/select-provider r {:prefer :intelligence})]
           (expect (= :openai (:id provider)))))))
 
+(defn- ranking-provider
+  [i rank]
+  {:id i
+   :priority rank
+   :root "root"
+   :models [{:name "root" :pricing {:input rank}}
+            {:name "alternative" :pricing {:input (inc rank)}}]})
+
+(defn- masked? [mask i] (bit-test (long mask) (int i)))
+
+(defn- rank-by-sort
+  [r prefs]
+  (first (sort-by (#'router/candidate-sort-key prefs)
+                  (for [p
+                        (:providers r)
+
+                        :let [id
+                              (:id p)]
+                        :when (and (not (contains? (:exclude-providers prefs) id))
+                                   (or (not (:force-provider prefs)) (= (:force-provider prefs) id))
+                                   (not= :open (get-in @(:state r) [id :cb-state])))
+                        :let [m
+                              (#'router/resolve-model p prefs)]
+                        :when m]
+
+                    [p m]))))
+
+(defdescribe
+  provider-selection-equivalence-test
+  (it
+    "selects and claims the same eligible route as stable sorting"
+    (let [exhaustive
+          (for [n
+                (range 5)
+
+                :let [masks
+                      (range (bit-shift-left 1 n))]
+                open
+                masks
+
+                excluded
+                masks
+
+                ranks
+                masks]
+
+            [n open excluded ranks])
+
+          random
+          (java.util.Random. 724)
+
+          large
+          (for [n
+                [32 64 128]
+
+                _
+                (range 8)]
+
+            [n (.nextLong random) (.nextLong random) (.nextLong random)])]
+
+      (doseq [[n open excluded ranks]
+              (concat exhaustive large)
+
+              :let [providers
+                    (mapv #(ranking-provider % (if (masked? ranks %) 1 0)) (range n))
+
+                    state
+                    (into {}
+                          (for [i
+                                (range n)
+
+                                :when (masked? open i)]
+
+                            [i {:cb-state :open :cb-open-until 1000}]))
+
+                    prefs
+                    {:prefer :cost
+                     :exclude-providers (into #{} (filter #(masked? excluded %)) (range n))}]
+              prefs
+              [prefs (assoc prefs :provider-order [3 1 0])
+               (assoc prefs
+                 :force-provider 0
+                 :exclude-models #{"root"})
+               (assoc prefs
+                 :prefer nil
+                 :strategy :root)]]
+
+        (let [r
+              {:providers providers :state (atom state) :clock (constantly 20) :window-ms 60}
+
+              route
+              (rank-by-sort r prefs)
+
+              expected-state
+              (if route (assoc-in state [(get-in route [0 :id]) :requests] [20]) state)]
+
+          (expect (= route (router/select-provider r prefs)))
+          (expect (= state @(:state r)))
+          (expect (= route (#'router/select-and-claim! r prefs)))
+          (expect (= expected-state @(:state r)))))))
+  (it "keeps stable sort behavior with a NaN price in the ranking"
+      (let [providers
+            (mapv ranking-provider (range 3) (range 3))
+
+            providers
+            (-> providers
+                (assoc-in [0 :models 0 :pricing :input] 2.0)
+                (assoc-in [1 :models 0 :pricing :input] ##NaN)
+                (assoc-in [2 :models 0 :pricing :input] 1.0))
+
+            r
+            {:providers providers :state (atom {}) :clock (constantly 20) :window-ms 60}
+
+            prefs
+            {:prefer :cost :strategy :root}]
+
+        (expect (= (rank-by-sort r prefs) (router/select-provider r prefs)))))
+  (it "uses the new circuit state after a claim loses its compare-and-set"
+      (let [state
+            (atom {})
+
+            clock-reads
+            (atom 0)
+
+            ;; Change the state after the first snapshot is read. The first
+            ;; claim fails; the next must record only a request for provider 1.
+            clock
+            (fn []
+              (when (= 1 (swap! clock-reads inc))
+                (swap! state assoc 0 {:cb-state :open :cb-open-until 1000}))
+              20)
+
+            providers
+            (mapv #(ranking-provider % %) (range 2))
+
+            r
+            {:providers providers :state state :clock clock :window-ms 60}
+
+            [winner _]
+            (#'router/select-and-claim! r {:strategy :root})]
+
+        (expect (= 1 (:id winner)))
+        (expect (= {0 {:cb-state :open :cb-open-until 1000} 1 {:requests [20]}} @state)))))
+
 (defdescribe
   anthropic-coding-plan-default-model-test
   (it "prepends Claude Opus 5.5 to existing subscription provider configs"

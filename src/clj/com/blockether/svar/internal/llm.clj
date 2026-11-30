@@ -711,18 +711,15 @@
     messages
     (vec (cons {:role "system" :content system-arg} messages))))
 
+(defn- content-has-marker? [content] (when (sequential? content) (some :svar/cache content)))
+
 (defn- any-block-marker?
   "True when any content block in `messages` carries `:svar/cache true`.
    Used to skip auto-cache when the caller did manual placement —
    anthropic's 4-breakpoint budget shouldn't burn two slots on the
    same position."
   [messages]
-  (boolean (some (fn [m]
-                   (let [content (:content m)]
-                     (cond (vector? content) (some :svar/cache content)
-                           (sequential? content) (some :svar/cache content)
-                           :else false)))
-                 messages)))
+  (boolean (some #(content-has-marker? (:content %)) messages)))
 
 (defn- last-system-index
   "Return the index of the LAST `:role \"system\"` message in the vec,
@@ -1812,17 +1809,12 @@
    otherwise reject or silently DROP the tool_result — the 'tool call sometimes
    has no result' symptom. No-op when no id needs changing. `openai?` preserves
    the Responses composite `call_id|item_id`. Mirrors pi-ai transformMessages."
-  [messages openai?]
+  [messages openai? ids]
   (let [id-map (into {}
-                     (comp (filter #(= "assistant"
-                                       (some-> (:role %)
-                                               name)))
-                           (mapcat #(content-blocks-of-type % "tool_use" :id))
-                           (distinct)
-                           (keep (fn [id]
-                                   (let [n (normalize-tool-call-id id openai?)]
-                                     (when (and n (not= n id)) [id n])))))
-                     messages)]
+                     (keep (fn [id]
+                             (let [n (normalize-tool-call-id id openai?)]
+                               (when (and n (not= n id)) [id n]))))
+                     ids)]
     (if (empty? id-map)
       (vec messages)
       (let [remap (fn [id]
@@ -1899,16 +1891,33 @@
   ([messages target-model] (sanitize-replayed-messages messages target-model false))
   ([messages target-model openai?] (sanitize-replayed-messages messages target-model openai? false))
   ([messages target-model openai? keep-fallback-boundary?]
-   (-> (->> messages
-            (filterv (fn [m]
-                       (or (not= "assistant"
-                                 (some-> (:role m)
-                                         name))
-                           (assistant-turn-replayable? m))))
-            (mapv #(strip-foreign-thinking % target-model)))
-       (resolve-fallback-boundaries keep-fallback-boundary?)
-       (normalize-tool-ids openai?)
-       synthesize-orphan-tool-results)))
+   (let [replayed
+         (-> (into []
+                   (comp (filter (fn [m]
+                                   (or (not= "assistant"
+                                             (some-> (:role m)
+                                                     name))
+                                       (assistant-turn-replayable? m))))
+                         (map #(strip-foreign-thinking % target-model)))
+                   messages)
+             (resolve-fallback-boundaries keep-fallback-boundary?))
+
+         tool-ids
+         (into #{}
+               (comp (filter #(= "assistant"
+                                 (some-> (:role %)
+                                         name)))
+                     (mapcat (fn [{:keys [content]}]
+                               (when (sequential? content) content)))
+                     (filter #(= "tool_use" (:type %)))
+                     (map :id))
+               replayed)]
+
+     (if (seq tool-ids)
+       (-> replayed
+           (normalize-tool-ids openai? tool-ids)
+           synthesize-orphan-tool-results)
+       replayed))))
 
 (defn- stamp-assistant-model
   "Tag a completion result's canonical `:assistant-message` with the `model` that
@@ -1920,6 +1929,31 @@
   (cond-> result
     (and (map? result) (:assistant-message result) (some? model))
     (update :assistant-message assoc :model model)))
+
+(defn- anthropic-message-parts
+  [messages check-markers?]
+  (loop [remaining
+         (seq messages)
+
+         system
+         (transient [])
+
+         other
+         (transient [])
+
+         check?
+         check-markers?]
+
+    (if-let [message (first remaining)]
+      (let [role (some-> (:role message)
+                         name)
+            content (:content message)
+            check? (and check? (not (content-has-marker? content)))]
+
+        (if (= "system" role)
+          (recur (next remaining) (reduce conj! system (normalize-content content)) other check?)
+          (recur (next remaining) system (conj! other message) check?)))
+      [(persistent! system) (persistent! other) check?])))
 
 (defn- build-anthropic-request-body
   "Builds request body in Anthropic Messages API format.
@@ -1954,11 +1988,8 @@
          [tools tool-choice extra-body]
          (extra-body-tools extra-body)
 
-         system-role?
-         (fn [m]
-           (= "system"
-              (some-> (:role m)
-                      name)))
+         [system-blocks non-system-messages mark-identity?]
+         (anthropic-message-parts messages anthropic-oauth?)
 
          ;; The injected identity block is ~14 tokens - far under Anthropic's
          ;; minimum cacheable prefix - so a `cache_control` on it can never
@@ -1973,12 +2004,12 @@
          ;; sits LATER in the prefix and already covers this block, so we only
          ;; mark it when nothing else is marked.
          sys-blocks
-         (cond-> (vec (mapcat #(normalize-content (:content %)) (filter system-role? messages)))
-           anthropic-oauth?
-           (->> (into [(cond-> {:type "text" :text anthropic-oauth-identity}
-                         (not (any-block-marker? messages))
-                         (assoc :svar/cache true))])
-                vec))
+         (if anthropic-oauth?
+           (into [(cond-> {:type "text" :text anthropic-oauth-identity}
+                    mark-identity?
+                    (assoc :svar/cache true))]
+                 system-blocks)
+           system-blocks)
 
          any-cache?
          (some :svar/cache sys-blocks)
@@ -1989,12 +2020,11 @@
                :else (str/join "\n" (map :text sys-blocks)))
 
          non-system
-         (->> messages
-              (remove system-role?)
-              (mapv (fn [{:keys [role] :as msg}]
-                      {:role (some-> role
-                                     name)
-                       :content (anthropic-message-content msg)})))
+         (mapv (fn [{:keys [role] :as msg}]
+                 {:role (some-> role
+                                name)
+                  :content (anthropic-message-content msg)})
+               non-system-messages)
 
          max-tokens
          (or (:max_tokens extra-body) 4096)
