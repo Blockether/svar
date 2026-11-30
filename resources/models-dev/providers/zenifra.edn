@@ -1,0 +1,4 @@
+{:meta {:id "zenifra", :env ["ZENIFRA_AI_KEY"], :api "https://ai.zenifra.com/v1", :name "Zenifra", :doc "https://docs.zenifra.com", :npm "@ai-sdk/openai-compatible"}
+ :models {
+"alibaba/qwen3.6-35b-a3b" {:last-updated "2026-04-17", :temperature? true, :open-weights? true, :output-limit 65536, :family "qwen", :reasoning? true, :release-date "2026-04-17", :name "alibaba/qwen3.6-35b-a3b", :reasoning-options [], :tool-call? true, :modalities {:input #{:text}, :output #{:text}}, :context 262144, :display-name "Qwen3.6 35B-A3B", :pricing {:input 0.19, :output 0.48}, :attachment? false}
+}}

@@ -1,0 +1,5 @@
+{:meta {:id "bailing", :env ["BAILING_API_TOKEN"], :api "https://api.tbox.cn/api/llm/v1", :name "Bailing", :doc "https://alipaytbox.yuque.com/sxs0ba/ling/intro", :npm "@ai-sdk/openai-compatible"}
+ :models {
+"Ling-1T" {:last-updated "2025-10", :temperature? true, :open-weights? true, :knowledge-cutoff "2024-06", :output-limit 32000, :family "ling", :reasoning? false, :release-date "2025-10", :name "Ling-1T", :tool-call? true, :modalities {:input #{:text}, :output #{:text}}, :context 128000, :display-name "Ling-1T", :pricing {:input 0.57, :output 2.29}, :attachment? false}
+"Ring-1T" {:last-updated "2025-10", :temperature? true, :open-weights? true, :knowledge-cutoff "2024-06", :output-limit 32000, :family "ring", :reasoning? true, :release-date "2025-10", :name "Ring-1T", :reasoning-options [], :tool-call? false, :modalities {:input #{:text}, :output #{:text}}, :context 128000, :display-name "Ring-1T", :pricing {:input 0.57, :output 2.29}, :attachment? false}
+}}

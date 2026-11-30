@@ -2,6 +2,12 @@
   "resources": [
     {
       "glob": "com/knuddels/jtokkit/*.tiktoken"
+    },
+    {
+      "glob": "models-dev/*.edn"
+    },
+    {
+      "glob": "models-dev/providers/*.edn"
     }
   ]
 }

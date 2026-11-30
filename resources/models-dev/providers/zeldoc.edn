@@ -1,0 +1,4 @@
+{:meta {:id "zeldoc", :env ["ZELDOC_API_KEY"], :api "https://api.zeldoc.ai/v1", :name "Zeldoc", :doc "https://docs.zeldoc.ai", :npm "@ai-sdk/openai-compatible"}
+ :models {
+"zdev" {:last-updated "2026-08-26", :temperature? true, :open-weights? false, :output-limit 131072, :reasoning? true, :release-date "2026-08-26", :name "zdev", :reasoning-options [{:type "effort", :values ["low" "high" "max"]}], :tool-call? true, :modalities {:input #{:image :text}, :output #{:text}}, :context 1000000, :display-name "ZDev", :pricing {:input 0.0, :output 0.0}, :attachment? true}
+}}

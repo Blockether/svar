@@ -1,0 +1,5 @@
+{:meta {:id "claudinio", :env ["CLAUDINIO_API_KEY"], :api "https://api.claudin.io/v1", :name "Claudinio", :doc "https://claudin.io", :npm "@ai-sdk/openai-compatible"}
+ :models {
+"claudinio" {:last-updated "2026-06-02", :open-weights? false, :knowledge-cutoff "2026-05", :output-limit 64000, :reasoning? true, :release-date "2026-05-12", :name "claudinio", :reasoning-options [], :tool-call? true, :modalities {:input #{:video :image :audio :text}, :output #{:text}}, :context 256000, :display-name "Claudinio", :pricing {:input 0.5, :output 2.0, :cache-read 0.15, :cached-input 0.15}, :attachment? true}
+"claudius" {:last-updated "2026-05-12", :open-weights? false, :knowledge-cutoff "2026-05", :output-limit 64000, :reasoning? true, :release-date "2026-05-12", :name "claudius", :reasoning-options [], :tool-call? true, :modalities {:input #{:video :image :audio :text}, :output #{:text}}, :context 256000, :display-name "Claudius", :pricing {:input 3.0, :output 8.0, :cache-read 0.9, :cached-input 0.9}, :attachment? true}
+}}

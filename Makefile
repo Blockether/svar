@@ -5,8 +5,9 @@ refresh-models:
 	@echo ">> fetching https://models.dev/api.json"
 	@curl -fsSL https://models.dev/api.json -o resources/models.dev.json.tmp
 	@python3 scripts/format-models.py
+	@clojure -M scripts/compile-models.clj resources/models.dev.json resources/models-dev
 	@echo ">> $$(wc -c < resources/models.dev.json) bytes, $$(python3 -c "import json;print(len(json.load(open('resources/models.dev.json'))))") providers"
-	@git add resources/models.dev.json
+	@git add resources/models.dev.json resources/models-dev
 
 prepare: compile-java
 

@@ -1,0 +1,4 @@
+{:meta {:id "blueclaw", :env ["BLUECLAW_API_KEY"], :api "https://openai.blueclaw.network/v1", :name "Blue Claw", :doc "https://blueclaw.network", :npm "@ai-sdk/openai-compatible"}
+ :models {
+"Qwen3.8-27B" {:last-updated "2026-08-14", :temperature? true, :open-weights? true, :output-limit 32768, :family "qwen", :reasoning? true, :release-date "2026-08-14", :name "Qwen3.8-27B", :reasoning-options [{:type "toggle"} {:type "effort", :values ["low" "medium" "xhigh"]}], :tool-call? true, :status "beta", :modalities {:input #{:text}, :output #{:text}}, :context 131072, :display-name "Qwen3.8 27B", :attachment? false}
+}}

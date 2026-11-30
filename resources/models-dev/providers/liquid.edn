@@ -1,0 +1,4 @@
+{:meta {:id "liquid", :env ["LIQUID_API_KEY"], :api "https://router.inference.ai.exchange/v1", :name "Liquid Inference", :doc "https://inference.ai.exchange/docs", :npm "@ai-sdk/openai-compatible"}
+ :models {
+"liquid.auto" {:last-updated "2026-10-20", :temperature? true, :open-weights? false, :output-limit 1048576, :family "auto", :reasoning? true, :release-date "2026-10-20", :name "liquid.auto", :reasoning-options [], :tool-call? true, :modalities {:input #{:pdf :image :audio :text}, :output #{:text}}, :context 10000000, :display-name "Liquid Auto", :attachment? true}
+}}

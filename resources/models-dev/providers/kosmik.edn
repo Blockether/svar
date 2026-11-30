@@ -1,0 +1,4 @@
+{:meta {:id "kosmik", :env ["KOSMIK_API_KEY"], :api "https://api.koscompute.com/v1", :name "Kosmik Compute", :doc "https://api.koscompute.com/docs/", :npm "@ai-sdk/openai-compatible"}
+ :models {
+"qwen/qwen3.8-27b" {:last-updated "2026-08-14", :temperature? true, :open-weights? true, :output-limit 32768, :family "qwen", :reasoning? true, :release-date "2026-08-14", :name "qwen/qwen3.8-27b", :reasoning-options [{:type "effort", :values ["none" "low" "medium" "xhigh"]}], :tool-call? true, :modalities {:input #{:image :text}, :output #{:text}}, :context 262144, :display-name "Qwen3.8 27B", :pricing {:input 0.35, :output 2.2, :cache-read 0.09, :cached-input 0.09}, :attachment? true}
+}}

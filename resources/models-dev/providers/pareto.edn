@@ -1,0 +1,4 @@
+{:meta {:id "pareto", :env ["PARETO_API_KEY"], :api "https://api.paretoinference.com/v1", :name "Pareto Inference", :doc "https://docs.paretoinference.com/", :npm "@ai-sdk/openai-compatible"}
+ :models {
+"z-ai/glm-5.3-flash" {:last-updated "2026-08-26", :temperature? true, :open-weights? true, :output-limit 131072, :family "glm-flash", :reasoning? true, :release-date "2026-08-26", :name "z-ai/glm-5.3-flash", :reasoning-options [{:type "effort", :values ["low" "high" "max"]}], :tool-call? true, :modalities {:input #{:video :image :text}, :output #{:text}}, :context 1000000, :display-name "GLM-5.3-Flash", :pricing {:input 0.06, :output 0.2, :cache-read 0.012, :cached-input 0.012}, :attachment? true}
+}}

@@ -1,0 +1,5 @@
+{:meta {:id "ai21", :env ["AI21_API_KEY"], :api "https://api.ai21.com/studio/v1", :name "AI21 Labs", :doc "https://docs.ai21.com/docs/jamba-foundation-models", :npm "@ai-sdk/openai-compatible"}
+ :models {
+"jamba-large" {:last-updated "2025-07-03", :temperature? true, :open-weights? true, :knowledge-cutoff "2024-08-22", :output-limit 4096, :family "jamba", :reasoning? false, :release-date "2025-07-03", :name "jamba-large", :tool-call? true, :modalities {:input #{:text}, :output #{:text}}, :context 256000, :display-name "Jamba Large", :pricing {:input 2.0, :output 8.0}, :attachment? false}
+"jamba-mini" {:last-updated "2026-01-08", :temperature? true, :open-weights? true, :knowledge-cutoff "2024-08-22", :output-limit 4096, :family "jamba", :reasoning? false, :release-date "2026-01-08", :name "jamba-mini", :tool-call? true, :modalities {:input #{:text}, :output #{:text}}, :context 256000, :display-name "Jamba Mini", :pricing {:input 0.2, :output 0.4}, :attachment? false}
+}}

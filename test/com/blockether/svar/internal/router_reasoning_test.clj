@@ -458,9 +458,8 @@
         (expect (< 100 @checked))))
     (it "never turns thinking off, in any provider of the catalog"
         (let [checked (atom 0)]
-          (doseq [[provider entry] @modelsdev/catalog
-                  [_ raw] (:models entry)
-                  :let [model (modelsdev/normalize-model raw)]
+          (doseq [provider (keys @modelsdev/catalog)
+                  [_ model] (modelsdev/provider-models provider)
                   :when (seq (:reasoning-options model))
                   api-style [:openai-compatible-chat :anthropic]
                   level [:low :balanced :deep]

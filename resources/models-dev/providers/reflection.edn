@@ -1,0 +1,4 @@
+{:meta {:id "reflection", :env ["REFLECTION_API_KEY"], :api "https://api.reflection.ai/openai/v1", :name "Reflection", :doc "https://developers.reflection.ai/models", :npm "@ai-sdk/openai-compatible"}
+ :models {
+"Beam-1.0-501B-A23B" {:last-updated "2026-10-16", :temperature? true, :open-weights? true, :knowledge-cutoff "2026-06-30", :output-limit 131072, :family "beam", :reasoning? true, :release-date "2026-10-05", :name "Beam-1.0-501B-A23B", :reasoning-options [{:type "effort", :values ["low" "medium" "high" "xhigh" "max"]}], :tool-call? true, :modalities {:input #{:text}, :output #{:text}}, :context 1048576, :display-name "Beam 1.0 501B A23B", :pricing {:input 0.0, :output 0.0, :cache-read 0.0, :cached-input 0.0}, :attachment? false}
+}}

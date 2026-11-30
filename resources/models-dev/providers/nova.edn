@@ -1,0 +1,5 @@
+{:meta {:id "nova", :env ["NOVA_API_KEY"], :api "https://api.nova.amazon.com/v1", :name "Nova", :doc "https://nova.amazon.com/dev/documentation", :npm "@ai-sdk/openai-compatible"}
+ :models {
+"nova-2-lite-v1" {:last-updated "2025-12-02", :temperature? true, :open-weights? false, :knowledge-cutoff "2025-10", :output-limit 64000, :family "nova", :reasoning? true, :release-date "2025-12-02", :name "nova-2-lite-v1", :reasoning-options [{:type "toggle"} {:type "effort", :values ["low" "medium" "high"]}], :tool-call? true, :modalities {:input #{:video :pdf :image :text}, :output #{:text}}, :context 1000000, :display-name "Nova 2 Lite", :pricing {:input 0.0, :output 0.0}, :attachment? true}
+"nova-2-pro-v1" {:last-updated "2026-01-03", :temperature? true, :open-weights? false, :output-limit 64000, :family "nova-pro", :reasoning? true, :release-date "2025-12-03", :name "nova-2-pro-v1", :reasoning-options [], :tool-call? true, :modalities {:input #{:video :pdf :image :text}, :output #{:text}}, :context 1000000, :display-name "Nova 2 Pro", :pricing {:input 0.0, :output 0.0}, :attachment? true}
+}}

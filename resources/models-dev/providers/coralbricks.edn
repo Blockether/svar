@@ -1,0 +1,4 @@
+{:meta {:id "coralbricks", :env ["CORAL_API_KEY"], :api "https://inference.coralbricks.ai/v1", :name "CoralBricks", :doc "https://www.coralbricks.ai/docs", :npm "@ai-sdk/openai-compatible"}
+ :models {
+"deepseek-v4.1-flash-fast" {:last-updated "2026-09-10", :temperature? true, :open-weights? true, :knowledge-cutoff "2025-05", :output-limit 393216, :family "deepseek-flash", :reasoning? true, :release-date "2026-09-10", :name "deepseek-v4.1-flash-fast", :reasoning-options [{:type "effort", :values ["none" "low" "high" "max"]}], :tool-call? true, :modalities {:input #{:image :text}, :output #{:text}}, :context 1048576, :display-name "DeepSeek V4.1 Flash", :pricing {:input 0.25, :output 1.2, :cache-read 0.005, :cached-input 0.005, :cache-write 0.0, :cache-write-5m 0.0}, :attachment? true}
+}}

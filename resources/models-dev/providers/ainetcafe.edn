@@ -1,0 +1,4 @@
+{:meta {:id "ainetcafe", :env ["AINETCAFE_API_KEY"], :api "https://microquickjs.com/v1", :name "ainetcafe", :doc "https://ainetcafe.com/k3/guides/", :npm "@ai-sdk/openai-compatible"}
+ :models {
+"Kimi-K3" {:last-updated "2026-07-16", :temperature? false, :open-weights? true, :output-limit 32768, :family "kimi-k3", :reasoning? true, :release-date "2026-07-16", :name "Kimi-K3", :reasoning-options [{:type "effort", :values ["low" "high" "max"]}], :tool-call? true, :modalities {:input #{:image :text}, :output #{:text}}, :context 262144, :display-name "Kimi K3", :pricing {:input 2.1, :output 10.5, :cache-read 0.3, :cached-input 0.3}, :attachment? true}
+}}

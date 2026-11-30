@@ -1,0 +1,5 @@
+{:meta {:id "hetzner", :env ["HETZNER_API_KEY"], :api "https://inference.hetzner.com/api/v1", :name "Hetzner", :doc "https://experiments.hetzner.com/docs/inference", :npm "@ai-sdk/openai-compatible"}
+ :models {
+"Qwen/Qwen3.6-35B-A3B-FP8" {:last-updated "2026-04-17", :temperature? true, :open-weights? true, :output-limit 262144, :family "qwen", :reasoning? true, :release-date "2026-04-17", :name "Qwen/Qwen3.6-35B-A3B-FP8", :reasoning-options [], :tool-call? true, :status "beta", :modalities {:input #{:image :text}, :output #{:text}}, :context 262144, :display-name "Qwen3.6 35B A3B FP8", :pricing {:input 0.0, :output 0.0, :cache-read 0.0, :cached-input 0.0}, :attachment? true}
+"Qwen3.8-27B" {:last-updated "2026-08-14", :temperature? true, :open-weights? true, :output-limit 262144, :family "qwen", :reasoning? true, :release-date "2026-08-14", :name "Qwen3.8-27B", :reasoning-options [], :tool-call? true, :status "beta", :modalities {:input #{:image :text}, :output #{:text}}, :context 262144, :display-name "Qwen3.8-27B", :pricing {:input 0.0, :output 0.0, :cache-read 0.0, :cached-input 0.0}, :attachment? true}
+}}

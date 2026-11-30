@@ -1,0 +1,5 @@
+{:meta {:id "cerebras", :env ["CEREBRAS_API_KEY"], :name "Cerebras", :doc "https://inference-docs.cerebras.ai/models/overview", :npm "@ai-sdk/cerebras"}
+ :models {
+"gpt-oss-120b" {:last-updated "2025-08-05", :temperature? true, :open-weights? true, :knowledge-cutoff "2024-06", :output-limit 40960, :family "gpt-oss", :reasoning? true, :release-date "2025-08-05", :name "gpt-oss-120b", :reasoning-options [{:type "effort", :values ["low" "medium" "high"]}], :tool-call? true, :modalities {:input #{:text}, :output #{:text}}, :context 131072, :display-name "GPT OSS 120B", :pricing {:input 0.35, :output 0.75, :cache-read 0.35, :cached-input 0.35}, :attachment? false}
+"qwen-3.8-27b" {:last-updated "2026-08-14", :temperature? true, :open-weights? true, :output-limit 40960, :family "qwen", :reasoning? true, :release-date "2026-08-14", :name "qwen-3.8-27b", :reasoning-options [{:type "effort", :values ["none" "low" "medium" "high"]}], :tool-call? true, :modalities {:input #{:image :text}, :output #{:text}}, :context 131072, :display-name "Qwen3.8 27B", :pricing {:input 0.99, :output 1.49, :cache-read 0.99, :cached-input 0.99}, :attachment? true}
+}}

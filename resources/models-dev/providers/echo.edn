@@ -1,0 +1,4 @@
+{:meta {:id "echo", :env ["ECHO_API_KEY"], :api "https://echo.tracerml.ai/v1", :name "Echo", :doc "https://echo.tracerml.ai/docs/api", :npm "@ai-sdk/openai-compatible"}
+ :models {
+"echo" {:last-updated "2026-08-16", :temperature? true, :open-weights? false, :output-limit 65536, :reasoning? true, :release-date "2026-07-19", :name "echo", :reasoning-options [{:type "effort", :values ["none" "low" "medium" "high"]}], :tool-call? true, :status "beta", :modalities {:input #{:text}, :output #{:text}}, :context 262144, :display-name "Echo", :pricing {:input 10.0, :output 50.0}, :attachment? false}
+}}

@@ -1,0 +1,4 @@
+{:meta {:id "kuae-cloud-coding-plan", :env ["KUAE_API_KEY"], :api "https://coding-plan-endpoint.kuaecloud.net/v1", :name "KUAE Cloud Coding Plan", :doc "https://docs.mthreads.com/kuaecloud/kuaecloud-doc-online/coding_plan/", :npm "@ai-sdk/openai-compatible"}
+ :models {
+"GLM-4.7" {:last-updated "2025-12-22", :temperature? true, :open-weights? true, :knowledge-cutoff "2025-04", :output-limit 131072, :family "glm", :reasoning? true, :release-date "2025-12-22", :name "GLM-4.7", :reasoning-options [{:type "toggle"}], :tool-call? true, :modalities {:input #{:text}, :output #{:text}}, :context 204800, :display-name "GLM-4.7", :pricing {:input 0.0, :output 0.0, :cache-read 0.0, :cached-input 0.0, :cache-write 0.0, :cache-write-5m 0.0}, :attachment? false}
+}}

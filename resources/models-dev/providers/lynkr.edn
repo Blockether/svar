@@ -1,0 +1,4 @@
+{:meta {:id "lynkr", :env ["LYNKR_API_KEY"], :api "http://127.0.0.1:8081/v1", :name "Lynkr", :doc "https://github.com/Fast-Editor/Lynkr", :npm "@ai-sdk/openai-compatible"}
+ :models {
+"lynkr-auto" {:last-updated "2026-07-11", :temperature? true, :open-weights? false, :output-limit 8192, :family "auto", :reasoning? false, :release-date "2025-12-03", :name "lynkr-auto", :tool-call? true, :modalities {:input #{:text}, :output #{:text}}, :context 128000, :display-name "Lynkr Auto (complexity routing)", :pricing {:input 0.0, :output 0.0}, :attachment? false}
+}}

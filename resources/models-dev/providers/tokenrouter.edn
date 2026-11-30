@@ -1,0 +1,4 @@
+{:meta {:id "tokenrouter", :env ["TOKENROUTER_API_KEY"], :api "https://api.tokenrouter.com/v1", :name "TokenRouter", :doc "https://www.tokenrouter.com/docs/tokenrouter-feature-guide/", :npm "@ai-sdk/openai-compatible"}
+ :models {
+"z-ai/glm-5.3-free" {:last-updated "2026-08-14", :temperature? true, :open-weights? true, :output-limit 131072, :family "glm", :reasoning? true, :release-date "2026-08-14", :name "z-ai/glm-5.3-free", :reasoning-options [{:type "effort", :values ["low" "high" "max"]}], :tool-call? true, :modalities {:input #{:text}, :output #{:text}}, :context 1000000, :display-name "GLM-5.3 (free)", :pricing {:input 0.0, :output 0.0}, :attachment? false}
+}}

@@ -1,0 +1,4 @@
+{:meta {:id "wallaby", :env ["WALLABY_API_KEY"], :api "https://api.wallabytoken.com/v1", :name "Wallaby", :doc "https://wallabytoken.com/docs", :npm "@ai-sdk/openai-compatible"}
+ :models {
+"moonshotai/kimi-k3" {:last-updated "2026-07-16", :temperature? false, :open-weights? true, :output-limit 131072, :family "kimi-k3", :reasoning? true, :release-date "2026-07-16", :name "moonshotai/kimi-k3", :reasoning-options [{:type "effort", :values ["low" "medium" "high" "max"]}], :tool-call? true, :modalities {:input #{:video :image :text}, :output #{:text}}, :context 1048576, :display-name "Kimi K3", :pricing {:input 2.7, :output 13.5, :cache-read 0.27, :cached-input 0.27}, :attachment? true}
+}}

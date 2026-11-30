@@ -1,9 +1,9 @@
 (ns com.blockether.svar.internal.modelsdev
   "models.dev catalog loader.
 
-   Reads the bundled `resources/models.dev.json` snapshot (refreshed via
-   `make refresh-models`) and exposes a normalized view that downstream
-   router code merges with `KNOWN_PROVIDERS` wire/policy overlay.
+   Reads normalized provider files and model facts generated from
+   `resources/models.dev.json` by `make refresh-models`. Router code merges
+   these entries with the `KNOWN_PROVIDERS` wire and policy overlay.
 
    Catalog wins for: pricing, context, modalities, capability flags,
    release dates, family.
@@ -17,27 +17,29 @@
    `:anthropic-coding-plan` we explicitly want **retail** pricing
    (the user pays at API rates once metered), so the overlay declares
    `:pricing-source` to redirect catalog lookup to the retail provider."
-  (:require [charred.api :as json]
+  (:require [clojure.edn :as edn]
             [clojure.java.io :as io]
             [clojure.string :as str]))
 
-(def ^:private RESOURCE "models.dev.json")
-
-(defn- load-raw
-  []
-  (when-let [r (io/resource RESOURCE)]
-    (with-open [rdr (io/reader r)]
-      (json/read-json rdr :key-fn keyword))))
+(defn- read-catalog-resource
+  [path]
+  (let [resource (str "models-dev/" path)]
+    (if-let [url (io/resource resource)]
+      (with-open [rdr (java.io.PushbackReader. (io/reader url :encoding "UTF-8"))]
+        (edn/read rdr))
+      (throw (ex-info "Missing bundled model catalog resource" {:resource resource})))))
 
 (def catalog
-  "Delayed lazy load of models.dev snapshot.
-   Map: provider-id (keyword) -> raw provider entry."
-  (delay (when-let [raw (load-raw)]
-           ;; raw keys are strings of provider ids; keyword them for consistency.
-           (into {}
-                 (map (fn [[k v]]
-                        [(keyword (name k)) v]))
-                 raw))))
+  "Delayed provider index. Each entry is loaded once, on first use."
+  (delay (into {}
+               (map (fn [id]
+                      [id (delay (read-catalog-resource (str "providers/" (name id) ".edn")))]))
+               (read-catalog-resource "providers.edn"))))
+
+(defn- provider-entry
+  [provider-id]
+  (when-let [entry (get @catalog provider-id)]
+    @entry))
 
 (defn normalize-model
   "Translate one models.dev model entry → svar-shaped model metadata.
@@ -160,42 +162,13 @@
       (:status m)
       (assoc :status (:status m)))))
 
-(defn- normalized-provider-models
-  [catalog-map provider-id]
-  (->> (:models (get catalog-map provider-id))
-       vals
-       (map normalize-model)
-       (reduce (fn [acc m]
-                 (assoc acc (:name m) m))
-               {})))
-
-(def ^:private provider-models-cache
-  "`{:catalog catalog-map :by-id {provider-id models}}`. Normalized once per
-   provider of one catalog value; a new catalog value starts a new cache."
-  (atom {:catalog nil :by-id {}}))
-
 (defn provider-models
   "Returns a map of model-name (string) → normalized metadata for
    provider-id, pulled from the models.dev catalog.
 
    Returns {} when the provider is unknown to models.dev."
   [provider-id]
-  (let [catalog-map
-        @catalog
-
-        cached
-        @provider-models-cache]
-
-    (cond (not (contains? catalog-map provider-id)) {}
-          (and (identical? catalog-map (:catalog cached)) (contains? (:by-id cached) provider-id))
-          (get-in cached [:by-id provider-id])
-          :else (let [models (normalized-provider-models catalog-map provider-id)]
-                  (swap! provider-models-cache
-                    (fn [{:keys [by-id] :as state}]
-                      {:catalog catalog-map
-                       :by-id (assoc (if (identical? catalog-map (:catalog state)) by-id {})
-                                provider-id models)}))
-                  models))))
+  (:models (provider-entry provider-id) {}))
 
 (defn model-key
   "Provider-independent lookup key for a model id: lower-cased, without an
@@ -210,31 +183,9 @@
 
     (str/replace s #"(\d)\.(\d)" "$1-$2")))
 
-(defn- earlier-date
-  [a b]
-  (cond (nil? a) b
-        (nil? b) a
-        (neg? (compare a b)) a
-        :else b))
-
 (def ^:private model-facts-index
   "`model-key` → `{:families #{...} :release-date ...}` across every provider."
-  (delay (reduce-kv (fn [acc _ provider]
-                      (reduce (fn [acc {:keys [id family release_date]}]
-                                (if (string? id)
-                                  (update acc
-                                          (model-key id)
-                                          (fn [facts]
-                                            {:families (cond-> (or (:families facts) #{})
-                                                         (string? family)
-                                                         (conj family))
-                                             :release-date (earlier-date (:release-date facts)
-                                                                         release_date)}))
-                                  acc))
-                              acc
-                              (vals (:models provider))))
-                    {}
-                    @catalog)))
+  (delay (read-catalog-resource "model-facts.edn")))
 
 (defn model-facts
   "What the catalog knows about a model id from EVERY provider that lists it:
@@ -247,8 +198,7 @@
   "Returns top-level provider info from models.dev:
      {:id :env :api :name :doc :npm}"
   [provider-id]
-  (when-let [e (get @catalog provider-id)]
-    (select-keys e [:id :env :api :name :doc :npm])))
+  (:meta (provider-entry provider-id)))
 
 (defn merge-overlay
   "Merge svar wire/policy overlay onto a models.dev catalog model entry.
