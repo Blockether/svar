@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v0.7.254] - 2026-12-03
+
+### Changed
+- fix(llm): keep the prompt-cache identity when an OAuth token renews
+- docs(agents): write guidance as decision rules
+- release: update version files for v0.7.253, bump to next dev version
+
+
 ## [v0.7.253] - 2026-12-01
 
 ### Changed
@@ -3184,7 +3192,7 @@ Other additions (unchanged from prior unreleased shipping):
 - Initial commit
 
 
-[Unreleased]: https://github.com/Blockether/svar/compare/v0.7.253...HEAD
+[Unreleased]: https://github.com/Blockether/svar/compare/v0.7.254...HEAD
 [v0.5.3]: https://github.com/Blockether/svar/releases/tag/v0.5.3
 [v0.1.1]: https://github.com/Blockether/svar/releases/tag/v0.1.1
 [v0.1.2]: https://github.com/Blockether/svar/releases/tag/v0.1.2
@@ -3470,3 +3478,4 @@ Other additions (unchanged from prior unreleased shipping):
 [v0.7.251]: https://github.com/Blockether/svar/releases/tag/v0.7.251
 [v0.7.252]: https://github.com/Blockether/svar/releases/tag/v0.7.252
 [v0.7.253]: https://github.com/Blockether/svar/releases/tag/v0.7.253
+[v0.7.254]: https://github.com/Blockether/svar/releases/tag/v0.7.254
