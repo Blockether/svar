@@ -225,7 +225,8 @@
           (expect (= "ok" (:content result)))))
     (it "retries a TLS handshake that the peer ends before the request is sent (#447)"
         ;; A real socket: the peer accepts each connection and closes it at once, so the
-        ;; JDK throws `SSLHandshakeException: Remote host terminated the handshake`.
+        ;; JDK throws `SSLHandshakeException: Remote host terminated the handshake`, or
+        ;; `Remote host closed the channel` when the close wins the race with the hello.
         ;; Nothing reached the model, so each attempt of the ladder may run.
         (let [server
               (java.net.ServerSocket. 0)
@@ -246,7 +247,9 @@
                                   (str "https://127.0.0.1:" (.getLocalPort server) "/v1")
                                   {:on-chunk (constantly nil) :max-retries 3 :initial-delay-ms 0})
                                 (catch clojure.lang.ExceptionInfo e e))]
-                 (expect (= "Remote host terminated the handshake" (ex-message error)))
+                 (expect (contains? #{"Remote host terminated the handshake"
+                                      "Remote host closed the channel"}
+                                    (ex-message error)))
                  (expect (= 3 @accepts))
                  ;; The wrapped error has no cause; its text still names the drop.
                  (expect (= :transport-drop (:category (failure/classify error))))
