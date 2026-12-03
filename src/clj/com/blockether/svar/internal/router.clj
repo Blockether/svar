@@ -2859,6 +2859,9 @@
       (some? (or (:responses-path provider-map) (:responses-path known)))
       (assoc :responses-path (or (:responses-path provider-map) (:responses-path known)))
 
+      (some? (:cache-account provider-map))
+      (assoc :cache-account (:cache-account provider-map))
+
       (some? (or (:llm-headers provider-map) (:llm-headers known)))
       (assoc :llm-headers (merge (:llm-headers known) (:llm-headers provider-map)))
 
@@ -4586,6 +4589,9 @@
    Provider :base-url auto-resolved from KNOWN_PROVIDERS for known IDs.
    Model metadata auto-inferred from :name and merged with provider-scoped pricing/context.
    Duplicate provider :id values are a hard error.
+   A provider map can carry `:cache-account`, the stable account of a rotating
+   OAuth token. The prompt-cache context then uses it in place of `:api-key`, so
+   a renewed token keeps the cache identity and another account changes it.
 
    `opts` - Optional map:
      :network   - {:timeout-ms N :ttft-timeout-ms N :first-byte-timeout-ms N

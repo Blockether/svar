@@ -1617,10 +1617,16 @@
            ;; cache namespace. Dynamic transport headers (for example Copilot's
            ;; X-Initiator and User-Agent) do not alter provider cache identity.
            ;; Namespace values enter only this digest and are never returned.
-           :cache-namespace {:api-key (:api-key opts)
-                             :account-headers (prompt-cache-namespace-headers (:llm-headers opts))
-                             :cache-key (:cache-key opts)
-                             :prompt-cache-key (get-in opts [:extra-body :prompt_cache_key])}
+           ;; A stable `:cache-account` replaces a rotating OAuth token, so a renewed
+           ;; token keeps the identity and another account still changes it.
+           :cache-namespace
+           (cond-> {:api-key (:api-key opts)
+                    :account-headers (prompt-cache-namespace-headers (:llm-headers opts))
+                    :cache-key (:cache-key opts)
+                    :prompt-cache-key (get-in opts [:extra-body :prompt_cache_key])}
+             (:cache-account opts)
+             (-> (dissoc :api-key)
+                 (assoc :cache-account (:cache-account opts))))
            :fixed-prefix fixed-components
            :prompt-cache-policy (:prompt-cache-policy opts)})]
 
@@ -8221,7 +8227,7 @@
    {:keys [model timeout-ms ttft-timeout-ms first-byte-timeout-ms idle-timeout-ms
            semantic-timeout-ms check-context? output-reserve api-key base-url provider-id api-style
            extra-body provider-state cache-system? format-retries format-retry-on on-format-error
-           responses-path llm-headers verbosity context stateless-items?]
+           responses-path llm-headers verbosity context stateless-items? cache-account]
     :as opts}]
   (let [{:keys [network tokens]}
         router
@@ -8327,7 +8333,10 @@
       (assoc :verbosity verbosity)
 
       (some? stateless-items?)
-      (assoc :stateless-items? stateless-items?))))
+      (assoc :stateless-items? stateless-items?)
+
+      (some? cache-account)
+      (assoc :cache-account cache-account))))
 
 (defn- preflight-input-tokens
   "Ask the host for a route-validated usage estimate; nil keeps local/exact counting.
@@ -8576,6 +8585,9 @@
         (cond->
           (some? (:stateless-items? provider))
           (assoc :stateless-items? (:stateless-items? provider)))
+        (cond->
+          (some? (:cache-account provider))
+          (assoc :cache-account (:cache-account provider)))
         (cond->
           merged-headers
           (assoc :llm-headers merged-headers)))))

@@ -190,7 +190,18 @@
           other-model
           (svar/prompt-cache-context
             (provider-router secret-a "acct-a")
-            (assoc opts :routing {:provider :anthropic-coding-plan :model "claude-b"}))]
+            (assoc opts :routing {:provider :anthropic-coding-plan :model "claude-b"}))
+
+          account-router
+          (fn [secret account]
+            (svar/make-router [(assoc (provider secret "acct-a") :cache-account account)]))
+
+          renewed-token
+          [(svar/prompt-cache-context (account-router secret-a "user-1") opts)
+           (svar/prompt-cache-context (account-router secret-b "user-1") opts)]
+
+          switched-account
+          (svar/prompt-cache-context (account-router secret-b "user-2") opts)]
 
       (expect (= #{:id :fixed-prefix-weight} (set (keys context))))
       (expect (boolean (re-matches #"pcctx-v1-[0-9a-f]{64}" (:id context))))
@@ -201,6 +212,10 @@
       (expect (not= (:id context) (:id other-credential)))
       (expect (not= (:id context) (:id other-account)))
       (expect (not= (:id context) (:id other-model)))
+      (expect (apply = renewed-token))
+      (expect (not= (:id (first renewed-token)) (:id switched-account)))
+      (expect (not= (:id context) (:id (first renewed-token))))
+      (expect (not (str/includes? (pr-str renewed-token) "user-1")))
       (expect (not (str/includes? (pr-str context) secret-a)))
       (expect (not (str/includes? (pr-str context) "acct-a")))))
   (it
@@ -339,7 +354,39 @@
                                              {:input-tokens 10 :output-tokens 1 :total-tokens 11}
                                              :http-response {:headers {}}
                                              :stream-finalization {:finish-reason "stop"}})]
-          (expect (= expected (:prompt-cache-context (svar/ask-code! router opts))))))))
+          (expect (= expected (:prompt-cache-context (svar/ask-code! router opts)))))))
+  (it "keeps the identity of a sent request when only the OAuth token of one account renews"
+      (let [account-router
+            (fn [secret]
+              (svar/make-router [{:id :provider-a
+                                  :api-key secret
+                                  :cache-account "account-1"
+                                  :base-url "https://example.invalid/v1"
+                                  :api-style :openai-compatible-chat
+                                  :models [{:name "model-a"}]}]))
+
+            opts
+            {:routing {:provider :provider-a :model "model-a"}
+             :messages [(svar/user "hi")]
+             :tools [{:name "python_execution"
+                      :description "Run Python"
+                      :schema {:type "object" :properties {"code" {:type "string"}}}}]
+             :tool-choice :auto
+             :check-context? false}
+
+            expected
+            (svar/prompt-cache-context (account-router "token-before") opts)]
+
+        (with-redefs [sut/chat-completion (fn [_messages _model _api-key _chat-url _retry-opts]
+                                            {:content "done"
+                                             :tool-calls []
+                                             :api-usage
+                                             {:input-tokens 10 :output-tokens 1 :total-tokens 11}
+                                             :http-response {:headers {}}
+                                             :stream-finalization {:finish-reason "stop"}})]
+          (expect (= expected
+                     (:prompt-cache-context (svar/ask-code! (account-router "token-after")
+                                                            opts))))))))
 
 (defdescribe first-byte-timeout-resolution-test
              (it "resolves call, router, and package values in precedence order"
