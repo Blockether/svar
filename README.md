@@ -46,7 +46,7 @@ SVAR takes a different approach: let the LLM produce plain text, then parse and 
 
 ## Quick Start
 
-```clojure lazytest/skip=true
+```edn
 ;; deps.edn
 {:deps {com.blockether/svar {:mvn/version "0.7.254"}}}
 ```
@@ -261,7 +261,7 @@ SVAR doesn't require your LLM to support structured output mode. Instead, `ask!`
 
 Under the hood, `spec->prompt` translates the spec into a schema the LLM can follow:
 
-```clojure lazytest/skip=true
+```text
 (println (svar/spec->prompt person-spec))
 ;; Answer in JSON using this schema:
 ;; {
@@ -318,7 +318,7 @@ Add `:strict true` to a tool definition to have the provider sample that tool's 
 
 For a multi-turn `:openai-codex` agent, open one explicit session instead of rebuilding every turn manually:
 
-```clojure lazytest/skip=true
+```text
 (with-open [session (svar/open-session
                       router
                       {:routing {:provider :openai-codex
@@ -345,7 +345,7 @@ For other terminal WebSocket errors, Svar aborts the physical stream immediately
 
 For long conversations on the direct Anthropic API, open an explicit session:
 
-```clojure lazytest/skip=true
+```text
 (with-open [session (svar/open-session
                       router
                       {:routing {:provider :anthropic
@@ -773,7 +773,7 @@ Streaming works with all routing options — `:optimize`, provider pinning, fall
 
 `ask!` auto-generates the LLM prompt from your spec. You can inspect what gets sent:
 
-```clojure lazytest/skip=true
+```text
 (println (svar/spec->prompt company-spec))
 ;; Answer in JSON using this schema:
 ;; Address {

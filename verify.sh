@@ -107,11 +107,21 @@ summary() {
 _check_source_rules() {
   local status=0
   git grep -nE \
-    -e 'lazytest/skip[[:space:]]*=?[[:space:]]*true([^[:alnum:]_-]|$)' \
+    '(' -e 'lazytest/skip[[:space:]]*=?[[:space:]]*true([^[:alnum:]_-]|$)' \
     -e '\^(:skip([^[:alnum:]_/?-]|$)|\{[^}]*:skip[[:space:],]+true([^[:alnum:]_-]|$))' \
+    ')' --and --not -e '^[[:space:]]*;' \
     -- '*.clj' '*.cljc' '*.cljs' || status=$?
   case "$status" in
     0) echo 'Do not skip Lazytest tests.'; return 1 ;;
+    1) ;;
+    *) return "$status" ;;
+  esac
+
+  status=0
+  git grep -niE '^```cl(ojure|j)( +[^[:space:]]+)* +lazytest/skip=true([[:space:]]|$)' \
+    -- README.md || status=$?
+  case "$status" in
+    0) echo 'Do not skip README doctests.'; return 1 ;;
     1) ;;
     *) return "$status" ;;
   esac
