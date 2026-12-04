@@ -6,8 +6,7 @@ Svar owns structured LLM output and routing only.
 
 ## Decide
 - Scope -> no databases, agents, ingestion, benchmarks, guards, CoD or CoVe.
-- Tests -> Lazytest only; never `lazytest/skip=true`.
-- Logging -> `taoensso.trove` v1.1.0, not Telemere.
+- Tests -> Lazytest only.
 
 ## Commands
 - Iterate -> focused checks.

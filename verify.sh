@@ -3,7 +3,8 @@
 #
 # Usage:
 #   ./verify.sh              # Full verification (default)
-#   ./verify.sh --quick      # Format + lint only (no build/test)
+#   ./verify.sh --quick      # Format, lint and source rules (no build/test)
+#   ./verify.sh --source-rules  # Lazytest and logging rules only
 #
 # Each step writes:
 #   .verification/<step>.log   — stdout + stderr
@@ -102,6 +103,28 @@ summary() {
 # =============================================================================
 # Custom step functions
 # =============================================================================
+
+_check_source_rules() {
+  local status=0
+  git grep -nE \
+    -e 'lazytest/skip[[:space:]]*=?[[:space:]]*true([^[:alnum:]_-]|$)' \
+    -e '\^(:skip([^[:alnum:]_/?-]|$)|\{[^}]*:skip[[:space:],]+true([^[:alnum:]_-]|$))' \
+    -- '*.clj' '*.cljc' '*.cljs' || status=$?
+  case "$status" in
+    0) echo 'Do not skip Lazytest tests.'; return 1 ;;
+    1) ;;
+    *) return "$status" ;;
+  esac
+
+  status=0
+  git grep -nE '(taoensso\.telemere|com\.taoensso/telemere)([^[:alnum:]_-]|$)' \
+    -- '*.clj' '*.cljc' '*.cljs' '*.edn' || status=$?
+  case "$status" in
+    0) echo 'Use taoensso.trove for logging.'; return 1 ;;
+    1) return 0 ;;
+    *) return "$status" ;;
+  esac
+}
 
 # Lint: info-level diagnostics are OK (public API vars flagged unused).
 # Only fail on error or warning (after filtering known false positives).
@@ -297,9 +320,10 @@ _secret_scan() {
 # =============================================================================
 
 verify_quick() {
-  printf "\n${BOLD}Quick verification (format + lint)${NC}\n\n"
+  printf "\n${BOLD}Quick verification (format, lint and source rules)${NC}\n\n"
   step "format" "Format source"    make format || return 1
   step "lint"   "Lint diagnostics" _lint       || return 1
+  step "source-rules" "Lazytest and logging rules" _check_source_rules || return 1
   summary
 }
 
@@ -317,6 +341,7 @@ verify_full() {
 
   # 2. Lint (errors/warnings fail, info is OK)
   step "lint"         "Lint diagnostics"                 _lint             || return 1
+  step "source-rules" "Lazytest and logging rules"     _check_source_rules || return 1
 
   # 3. Compile Java sources
   step "compile-java" "Compile Java sources"             make compile-java || return 1
@@ -347,6 +372,7 @@ UPDATE_BASELINE="false"
 MODE="full"
 for arg in "$@"; do
   case "$arg" in
+    --source-rules)     MODE="source-rules" ;;
     --quick|-q)         MODE="quick" ;;
     --graal)            MODE="graal" ;;
     --strict)           GRAAL_STRICT="true" ;;
@@ -357,6 +383,7 @@ for arg in "$@"; do
 done
 
 case "$MODE" in
+  source-rules) _check_source_rules ;;
   quick)   verify_quick ;;
   graal)   verify_graal ;;
   full|*)  verify_full  ;;

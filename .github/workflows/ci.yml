@@ -36,6 +36,9 @@ jobs:
           restore-keys: |
             deps-${{ runner.os }}-
 
+      - name: Check Lazytest and logging rules
+        run: ./verify.sh --source-rules
+
       - name: Check Clojure syntax
         run: clojure -M -e "(println \"Syntax check passed\")"
 
