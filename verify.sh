@@ -131,9 +131,11 @@ _check_source_rules() {
     -- '*.clj' '*.cljc' '*.cljs' '*.edn' || status=$?
   case "$status" in
     0) echo 'Use taoensso.trove for logging.'; return 1 ;;
-    1) return 0 ;;
+    1) ;;
     *) return "$status" ;;
   esac
+
+  git grep -qE '^[[:space:]]*com\.taoensso/trove[[:space:]]+\{[[:space:]]*:mvn/version[[:space:]]+"1\.1\.0"[[:space:]]*\}' -- deps.edn || { echo 'Pin com.taoensso/trove to 1.1.0 in deps.edn.'; return 1; }
 }
 
 # Lint: info-level diagnostics are OK (public API vars flagged unused).
